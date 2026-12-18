@@ -1,107 +1,60 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f6f1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Il Mio Calendario">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<title>Il Mio Calendario</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaf4"><link rel="manifest" href="manifest.webmanifest">
+<title>Il mio calendario 2027</title>
 <style>
-:root{--ink:#252722;--muted:#777a70;--line:#dedfd7;--paper:#fffefa;--bg:#f1f0e9;--accent:#66765c}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
-.app{max-width:980px;margin:0 auto;padding:18px 16px 36px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 16px}
-h1{font-size:clamp(23px,5vw,34px);margin:0;text-align:center;letter-spacing:.02em}
-button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;color:var(--ink);cursor:pointer}
-.nav{font-size:22px;min-width:44px}
-.sub{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:14px;color:var(--muted);font-size:14px}
-.calendar{background:var(--paper);border:1px solid #d9d9d1;border-radius:13px;padding:12px;box-shadow:0 3px 14px #0000000a}
-.weekheads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.weekheads div{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:4px 2px 8px;border-bottom:1px solid var(--line)}
-.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.day{display:grid;grid-template-columns:32px 1fr;gap:7px;min-height:55px;border-bottom:1px solid var(--line);padding:7px 2px;align-items:start}
-.daynum{font-weight:700;font-size:17px;padding-top:2px}
-.daynum small{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:3px}
-.day textarea{width:100%;min-height:38px;resize:vertical;border:0;border-bottom:1px dotted #c9cabe;background:transparent;font:14px/1.35 Arial,sans-serif;color:var(--ink);padding:3px 2px;outline:none}
-.day textarea:focus{background:#f7f8f2;border-radius:4px}
-.day.today .daynum{color:var(--accent)}
-.day.today{background:#f7f8f2}
-.empty{border-bottom:1px solid var(--line);min-height:55px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.actions button{font-size:13px}
-.hint{text-align:center;color:var(--muted);font-size:12px;margin:12px 0 0}
-#backupInput{display:none}
-@media(max-width:520px){.app{padding:12px 9px 28px}.calendar{padding:8px}.columns,.weekheads{gap:7px}.day{grid-template-columns:25px 1fr;gap:4px;min-height:58px}.daynum{font-size:15px}.day textarea{font-size:13px;min-height:42px}.weekheads div{font-size:9px}}
-</style>
-</head>
+:root{--ink:#302a27;--muted:#82766e;--line:#e9dfd6;--paper:#fffaf4;--accent:#a34b42}
+*{box-sizing:border-box}body{margin:0;background:#f4eee8;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;background:var(--paper);padding:14px 14px 10px;z-index:2;border-bottom:1px solid var(--line)}
+h1{font-size:21px;margin:0 0 10px;text-align:center}.nav{display:flex;justify-content:center;align-items:center;gap:14px}.nav button{border:0;background:#efe5dc;border-radius:10px;padding:9px 13px;font-size:18px;color:var(--ink)}#month{font-weight:700;min-width:145px;text-align:center;text-transform:capitalize}
+main{max-width:900px;margin:auto;padding:12px}.legend{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.day{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px;min-width:0;box-shadow:0 1px 2px #00000008}
+.day.sunday{border-color:#e4b6b1}.top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.num{font-size:20px;font-weight:750}.sunday .num,.sunday .weekday{color:#c62828}.weekday{font-size:11px;color:var(--muted);text-transform:uppercase}
+.saint{font-size:12px;color:#62564f;line-height:1.25;min-height:15px}.moon{font-size:15px;margin-left:auto}
+textarea{display:block;width:100%;min-height:54px;resize:vertical;border:1px solid #eee4dc;border-radius:7px;background:#fffefa;padding:7px;font:14px/1.35 inherit;color:var(--ink);margin-top:7px}
+.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0}.actions button,.actions label{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:9px 12px;font-size:13px;color:var(--ink)}
+input[type=file]{display:none}.foot{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+@media(max-width:390px){main{padding:8px}.grid{gap:6px}.day{padding:7px}.num{font-size:18px}.saint{font-size:11px}textarea{min-height:48px;font-size:13px}}
+</style></head>
 <body>
-<div class="app">
-<header>
-<button class="nav" id="prev" aria-label="Mese precedente">‹</button>
-<h1 id="monthTitle">Calendario</h1>
-<button class="nav" id="next" aria-label="Mese successivo">›</button>
-</header>
-<div class="sub"><span id="yearLabel"></span><button id="todayBtn">Oggi</button></div>
-<main class="calendar">
-  <div class="weekheads"><div>Giorno</div><div>Giorno</div></div>
-  <div class="columns"><section id="left"></section><section id="right"></section></div>
-</main>
-<div class="actions">
-<button id="exportBtn">Esporta copia di sicurezza</button>
-<button id="importBtn">Importa copia</button>
-<button id="clearBtn">Cancella tutte le note</button>
-<input id="backupInput" type="file" accept="application/json">
-</div>
-<p class="hint">Le note vengono salvate automaticamente su questo dispositivo. Esporta periodicamente una copia di sicurezza.</p>
-</div>
+<header><h1>Il mio calendario</h1><div class="nav"><button id="prev" aria-label="Mese precedente">‹</button><span id="month"></span><button id="next" aria-label="Mese successivo">›</button></div></header>
+<main><div class="legend">Domeniche in rosso · Santi del giorno · Fasi lunari principali</div><div class="grid" id="grid"></div>
+<div class="actions"><button id="today">Oggi</button><button id="export">Esporta note</button><label for="import">Importa note</label><input id="import" type="file" accept="application/json"><button id="clear">Cancella tutte le note</button></div>
+<div class="foot">Le note si salvano automaticamente su questo iPhone.</div></main>
 <script>
-const monthNames=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
-const weekdayNames=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
-let shown = new Date(); shown = new Date(shown.getFullYear(),shown.getMonth(),1);
-const keyFor=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-function getNotes(){try{return JSON.parse(localStorage.getItem('mioCalendarioNotes')||'{}')}catch(e){return {}}}
-function saveNote(key,value){const notes=getNotes();if(value.trim())notes[key]=value;else delete notes[key];localStorage.setItem('mioCalendarioNotes',JSON.stringify(notes))}
-function makeDay(y,m,d){
- const date=new Date(y,m,d), key=keyFor(y,m,d), today=new Date();
- const wrap=document.createElement('div');wrap.className='day'+(date.toDateString()===today.toDateString()?' today':'');
- const num=document.createElement('div');num.className='daynum';num.textContent=d;
- const wd=document.createElement('small');wd.textContent=weekdayNames[date.getDay()].slice(0,3);num.appendChild(wd);
- const area=document.createElement('textarea');area.rows=2;area.placeholder='Scrivi una nota…';area.setAttribute('aria-label',`Note per ${d} ${monthNames[m]} ${y}`);area.value=getNotes()[key]||'';
- area.addEventListener('input',()=>saveNote(key,area.value));
- wrap.append(num,area);return wrap;
-}
+const YEAR=2027, months=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+let view=new Date(2027,0,1), notes=JSON.parse(localStorage.getItem("cal2027-notes")||"{}"), data={saints:{},moon:{}};
+const key=d=>String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const weekdays=["dom","lun","mar","mer","gio","ven","sab"];
+async function init(){try{data=await (await fetch("calendar-data.json")).json()}catch(e){} render()}
 function render(){
- const y=shown.getFullYear(),m=shown.getMonth(),count=new Date(y,m+1,0).getDate();
- document.getElementById('monthTitle').textContent=monthNames[m];
- document.getElementById('yearLabel').textContent=y;
- const left=document.getElementById('left'),right=document.getElementById('right');left.replaceChildren();right.replaceChildren();
- const split=Math.ceil(count/2);
- for(let d=1;d<=split;d++)left.appendChild(makeDay(y,m,d));
- for(let d=split+1;d<=count;d++)right.appendChild(makeDay(y,m,d));
+ document.getElementById("month").textContent=months[view.getMonth()]+" "+view.getFullYear();
+ const grid=document.getElementById("grid");grid.innerHTML="";
+ const y=view.getFullYear(),m=view.getMonth(),n=new Date(y,m+1,0).getDate();
+ for(let d=1;d<=n;d++){
+  const date=new Date(y,m,d), k=key(date), sunday=date.getDay()===0;
+  const card=document.createElement("section");card.className="day"+(sunday?" sunday":"");
+  const top=document.createElement("div");top.className="top";
+  const num=document.createElement("span");num.className="num";num.textContent=d;
+  const wd=document.createElement("span");wd.className="weekday";wd.textContent=weekdays[date.getDay()];
+  const moon=document.createElement("span");moon.className="moon";moon.textContent=data.moon[k]||"";
+  top.append(num,wd,moon);
+  const saint=document.createElement("div");saint.className="saint";saint.textContent=data.saints[(m===0?String(d).padStart(2,"0"):k)]||"";
+  const area=document.createElement("textarea");area.placeholder="Le tue note…";area.value=notes[y+"-"+k]||"";
+  area.addEventListener("input",()=>{notes[y+"-"+k]=area.value;localStorage.setItem("cal2027-notes",JSON.stringify(notes))});
+  card.append(top,saint,area);grid.append(card);
+ }
 }
-document.getElementById('prev').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render()};
-document.getElementById('next').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render()};
-document.getElementById('todayBtn').onclick=()=>{const n=new Date();shown=new Date(n.getFullYear(),n.getMonth(),1);render()};
-document.getElementById('exportBtn').onclick=()=>{
- const blob=new Blob([JSON.stringify({app:'Il Mio Calendario',version:1,notes:getNotes()},null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-mio-calendario.json';a.click();URL.revokeObjectURL(a.href);
-};
-document.getElementById('importBtn').onclick=()=>document.getElementById('backupInput').click();
-document.getElementById('backupInput').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{const data=JSON.parse(await file.text());if(!data.notes||typeof data.notes!=='object')throw new Error();localStorage.setItem('mioCalendarioNotes',JSON.stringify(data.notes));render();alert('Copia importata.');}
- catch(err){alert('File non valido. Seleziona una copia esportata da questa app.');}
- e.target.value='';
-};
-document.getElementById('clearBtn').onclick=()=>{
- if(confirm('Vuoi davvero cancellare tutte le note salvate su questo dispositivo? Questa operazione non si può annullare.')){localStorage.removeItem('mioCalendarioNotes');render();}
-};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
-render();
-</script>
-</body></html>
+document.getElementById("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+document.getElementById("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+document.getElementById("today").onclick=()=>{view=new Date();render()};
+document.getElementById("export").onclick=()=>{const a=document.createElement("a"),b=new Blob([JSON.stringify(notes,null,2)],{type:"application/json"});a.href=URL.createObjectURL(b);a.download="backup-note-calendario.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("import").onchange=async e=>{try{notes=JSON.parse(await e.target.files[0].text());localStorage.setItem("cal2027-notes",JSON.stringify(notes));render();alert("Note importate.")}catch{alert("File non valido.")}};
+document.getElementById("clear").onclick=()=>{if(confirm("Vuoi cancellare tutte le note?")){notes={};localStorage.setItem("cal2027-notes","{}");render()}};
+init();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js");
+</script></body></html>
