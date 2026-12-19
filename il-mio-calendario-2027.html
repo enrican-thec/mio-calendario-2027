@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<title>Il mio calendario 2027</title>
+<style>
+  :root{
+    --blue:#2b4a7a;
+    --ink:#1c1c1e;
+    --grey:#6e6e73;
+    --red:#c62828;
+    --rule:#b9c2cf;
+    --divider:#7c8a9c;
+    --mini:52px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+    overscroll-behavior:none;
+    background:#d9dee6;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Arial,sans-serif;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    -webkit-text-size-adjust:100%;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:980px;height:100%;margin:0 auto;display:flex;flex-direction:column}
+
+  /* Barra di navigazione */
+  .toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px}
+  .toolbar button{
+    border:0;background:#fff;color:var(--blue);cursor:pointer;
+    border-radius:999px;box-shadow:0 1px 4px rgba(30,45,70,.18);
+    font:inherit;font-weight:600;
+  }
+  .arrow{width:50px;height:40px;font-size:25px;line-height:1}
+  #today{height:40px;padding:0 22px;font-size:16px}
+  .toolbar button:active{background:#eef2f8}
+
+  /* Foglio del calendario da tavolo: occupa tutta l'altezza disponibile */
+  .sheet{
+    flex:1;min-height:0;display:flex;flex-direction:column;
+    background:#fff;border-radius:8px;
+    box-shadow:0 10px 30px rgba(30,45,70,.28),0 2px 6px rgba(30,45,70,.18);
+    padding:8px 16px 10px;
+  }
+  .holes{
+    flex:none;height:13px;margin:0 6px 4px;
+    background-image:radial-gradient(circle at 50% 50%,#c3ccd8 4px,#e8edf3 5px,transparent 6px);
+    background-size:38px 13px;background-repeat:repeat-x;background-position:center;
+  }
+  .head,.body{
+    display:grid;
+    grid-template-columns:var(--mini) minmax(0,1fr) minmax(0,1fr) var(--mini);
+  }
+  .head{flex:none;align-items:end;border-bottom:2.5px solid var(--blue);padding-bottom:5px}
+  .head .mini-label{font-size:clamp(13px,2vh,19px);font-weight:600;color:var(--ink);padding:0 6px 2px;white-space:nowrap}
+  .head .prev-label{text-align:right;border-right:1.5px solid var(--divider)}
+  .head .next-label{text-align:left;border-left:1.5px solid var(--divider)}
+  .head h1{
+    grid-column:2/4;margin:0;text-align:center;
+    font-size:clamp(22px,3.4vh,38px);font-weight:800;letter-spacing:.01em;color:var(--blue);line-height:1.05;
+  }
+  .body{flex:1;min-height:0}
+
+  /* Mini-calendari laterali */
+  .mini{display:flex;flex-direction:column;min-height:0;padding-top:6px}
+  .mini.prev{border-right:1.5px solid var(--divider);padding-right:6px}
+  .mini.next{border-left:1.5px solid var(--divider);padding-left:6px}
+  .mini div{flex:1 1 0;min-height:0;display:flex;align-items:center;font-size:clamp(10px,1.4vh,12.5px);color:#3a3a3c;white-space:nowrap}
+  .mini.prev div{justify-content:flex-end}
+  .mini b{font-weight:700;margin-right:4px}
+  .mini .sun,.mini .sun b{color:var(--red)}
+
+  /* Colonne dei giorni: le righe si dividono l'altezza disponibile */
+  .col{display:flex;flex-direction:column;min-height:0;min-width:0;padding-top:2px}
+  .col.right{border-left:1.5px solid var(--divider)}
+  .day{
+    flex:1 1 0;min-height:0;position:relative;
+    display:flex;flex-direction:column;
+    padding:3px 9px 2px;
+  }
+  .day:focus-within{z-index:5}
+  .day.today{background:#fff6d8;border-radius:6px}
+  .day .top{flex:none;display:flex;align-items:flex-start;gap:6px}
+  .day .num{font-size:clamp(15px,2.3vh,26px);font-weight:800;line-height:1;min-width:1.12em}
+  .day .wd{font-size:clamp(11px,1.6vh,16px);font-weight:700;line-height:1.2;padding-top:.16em}
+  .day .saint{
+    font-size:clamp(9.5px,1.2vh,11.5px);color:var(--grey);line-height:1.12;padding-top:.25em;
+    flex:1;min-width:0;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  }
+  .day .moon{font-size:clamp(11px,1.55vh,15px);line-height:1.2;padding-top:.1em}
+  .day.sunday .num,.day.sunday .wd,.day.sunday .saint{color:var(--red)}
+  .day textarea{
+    display:block;width:100%;flex:1 1 auto;min-height:0;
+    margin:0;padding:0 2px;
+    border:0;outline:none;resize:none;overflow-y:auto;background:transparent;
+    font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;
+    font-size:16px;line-height:1.18;color:#24344d;
+    border-bottom:1px solid var(--rule);border-radius:0;
+    -webkit-appearance:none;appearance:none;
+  }
+  /* Mentre scrivi la nota si allarga sopra le righe vicine, senza far scrollare la pagina */
+  .day textarea:focus{
+    position:absolute;left:6px;right:6px;bottom:2px;height:78px;z-index:6;
+    background:#fffdf2;border:1px solid var(--blue);border-radius:7px;
+    padding:3px 6px;box-shadow:0 6px 18px rgba(30,45,70,.28);
+  }
+
+  /* Azioni sotto il foglio */
+  .actions{flex:none;display:flex;justify-content:center;gap:8px;flex-wrap:nowrap;max-width:100%;margin:9px 0 0}
+  .actions button,.actions label{
+    border:0;background:#fff;color:var(--blue);cursor:pointer;white-space:nowrap;
+    border-radius:999px;box-shadow:0 1px 4px rgba(30,45,70,.18);
+    font:inherit;font-size:clamp(12px,3vw,14px);font-weight:600;
+    min-height:40px;min-width:0;padding:0 clamp(10px,2.8vw,18px);
+    display:inline-flex;align-items:center;overflow:hidden;text-overflow:ellipsis;
+  }
+  .actions .danger{color:var(--red)}
+  .actions button:active,.actions label:active{background:#eef2f8}
+  input[type=file]{display:none}
+  .foot{flex:none;text-align:center;color:#5a6577;font-size:12px;padding:5px 10px 0}
+  #toast{
+    position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;
+    background:#24344d;color:#fff;font-size:15px;font-weight:600;
+    padding:11px 20px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3);
+    transition:opacity .25s,transform .25s;z-index:20;max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Conferma cancellazione */
+  .overlay{
+    position:fixed;inset:0;background:rgba(24,34,52,.45);z-index:30;
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .overlay.open{display:flex}
+  .dialog{background:#fff;border-radius:16px;padding:22px;max-width:360px;width:100%;box-shadow:0 16px 44px rgba(0,0,0,.3)}
+  .dialog p{margin:0 0 18px;font-size:16.5px;line-height:1.45}
+  .dialog .row{display:flex;gap:10px;justify-content:flex-end}
+  .dialog button{border:0;border-radius:999px;font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 20px;cursor:pointer}
+  #cancelClear{background:#eef2f8;color:var(--blue)}
+  #confirmClear{background:var(--red);color:#fff}
+
+  @media(max-width:600px){
+    :root{--mini:29px}
+    body{padding-left:7px;padding-right:7px}
+    .sheet{padding:7px 7px 8px}
+    .holes{background-size:30px 13px}
+    .head .mini-label{font-size:12.5px;padding:0 2px 2px}
+    .mini div{font-size:11px}
+    .mini.prev{padding-right:4px}
+    .mini.next{padding-left:4px}
+    .day{padding:3px 5px 2px}
+    .day .top{gap:5px}
+  }
+
+  /* Schermi bassi (telefono in verticale incluso): chrome compatta,
+     così resta più spazio per i giorni e tutto sta in una schermata */
+  @media(max-height:1000px){
+    body{
+      padding-top:calc(7px + env(safe-area-inset-top,0px));
+      padding-bottom:calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    }
+    .toolbar{margin-bottom:7px}
+    .arrow{height:36px}
+    #today{height:36px}
+    .holes{display:none}
+    .sheet{padding-top:6px;padding-bottom:7px}
+    .actions{margin-top:7px}
+    .actions button,.actions label{min-height:36px}
+    .foot{padding-top:4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toolbar" aria-label="Navigazione mesi">
+    <button class="arrow" id="prev" aria-label="Mese precedente">‹</button>
+    <button id="today">Oggi</button>
+    <button class="arrow" id="next" aria-label="Mese successivo">›</button>
+  </nav>
+
+  <div class="sheet">
+    <div class="holes" aria-hidden="true"></div>
+    <div class="head">
+      <div class="mini-label prev-label" id="prevLabel"></div>
+      <h1 id="title"></h1>
+      <div class="mini-label next-label" id="nextLabel"></div>
+    </div>
+    <div class="body">
+      <div class="mini prev" id="miniPrev" aria-hidden="true"></div>
+      <div class="col left" id="colLeft"></div>
+      <div class="col right" id="colRight"></div>
+      <div class="mini next" id="miniNext" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="export">Esporta note</button>
+    <label for="import">Importa note</label>
+    <input id="import" type="file" accept="application/json">
+    <button id="clear" class="danger">Cancella tutte le note</button>
+  </div>
+  <div class="foot">Le note si salvano automaticamente su questo iPhone.</div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<div class="overlay" id="overlay">
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-describedby="clearText">
+    <p id="clearText">Vuoi cancellare tutte le note? Non potrai recuperarle.</p>
+    <div class="row">
+      <button id="cancelClear">Annulla</button>
+      <button id="confirmClear">Cancella</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var DATA = {"saints": {"01": "Capodanno", "02": "Basilio", "03": "Antero", "04": "Abruncolo", "05": "Emiliana", "06": "Epifania", "07": "Raimondo", "08": "Massimo", "09": "Marcellino", "10": "Aldo", "11": "Igino", "12": "Cesira", "13": "Ilario", "14": "Felice", "15": "Mauro", "16": "Marcello", "17": "Antonio", "18": "Margherita", "19": "Mario", "20": "Sebastiano", "21": "Agnese", "22": "Gaudenzio", "23": "Emerenziana", "24": "Sabiniano", "25": "Artema", "26": "Timoteo", "27": "Angela", "28": "Tommaso d'Aquino", "29": "Costanzo", "30": "Martina", "31": "Ciro", "02-01": "Trifone", "02-02": "Flosculo", "02-03": "Biagio", "02-04": "Gilberto", "02-05": "Agata", "02-06": "Dorotea", "02-07": "Teodoro", "02-08": "Giuseppina", "02-09": "Martedì grasso", "02-10": "Scolastica", "02-11": "Ardagno", "02-12": "Eulalia", "02-13": "Fosca", "02-14": "San Valentino", "02-15": "Faustino", "02-16": "Giuliana", "02-17": "Bonoso", "02-18": "Angilberto", "02-19": "Corrado", "02-20": "Eleuterio", "02-21": "Pier Damiani", "02-22": "Pietro Apostolo", "02-23": "Policarpo", "02-24": "Etelberto", "02-25": "Gerlando", "02-26": "Nestore", "02-27": "Gabriele", "02-28": "Romano", "03-01": "Albino", "03-02": "Troade", "03-03": "Cunegonda", "03-04": "Casimiro", "03-05": "Adriano", "03-06": "Rosa da Viterbo", "03-07": "Perpetua", "03-08": "Festa della Donna", "03-09": "Francesca", "03-10": "Macario", "03-11": "Costantino", "03-12": "Mamiliano", "03-13": "Rodrigo", "03-14": "Matilde", "03-15": "Luisa", "03-16": "Eriberto", "03-17": "Patrizio", "03-18": "Cirillo", "03-19": "San Giuseppe", "03-20": "Alessandra", "03-21": "Serapione", "03-22": "Lea", "03-23": "Turibio", "03-24": "Secondino", "03-25": "Dismas", "03-26": "Emanuele", "03-27": "Ruperto", "03-28": "Pasqua", "03-29": "Lunedì dell'Angelo", "03-30": "Amedeo", "03-31": "Beniamino", "04-01": "Ugo", "04-02": "Appiano", "04-03": "Cresto", "04-04": "Isidoro", "04-05": "Geraldo", "04-06": "Prudenzio", "04-07": "Giovanni Battista", "04-08": "Dionigi", "04-09": "Demetrio", "04-10": "Ezechiele", "04-11": "Gemma", "04-12": "Zeno", "04-13": "Martino", "04-14": "Liduina", "04-15": "Damiano", "04-16": "Bernardetta", "04-17": "Roberto", "04-18": "Galdino", "04-19": "Emma", "04-20": "Sara", "04-21": "Anselmo", "04-22": "Leonida", "04-23": "Giorgio", "04-24": "Fedele", "04-25": "San Marco", "04-26": "Cleto", "04-27": "Zita", "04-28": "Sa Die de Sa Sardigna", "04-29": "Caterina", "04-30": "Pio", "05-01": "San Giuseppe Lavoratore", "05-02": "Atanasio", "05-03": "Filippo", "05-04": "Antonina", "05-05": "Angelo", "05-06": "Mariano", "05-07": "Flavia", "05-08": "Vittore", "05-09": "Festa della Mamma", "05-10": "Cataldo", "05-11": "Fabio", "05-12": "Nereo", "05-13": "Nostra Signora di Fatima", "05-14": "Mattia", "05-15": "Severino", "05-16": "Ubaldo", "05-17": "Pasquale", "05-18": "Blandina", "05-19": "Celestino", "05-20": "Bernardino", "05-21": "Mancio", "05-22": "Rita", "05-23": "Desiderio", "05-24": "Rogaziano", "05-25": "Cristoforo", "05-26": "Beda", "05-27": "Gausberto", "05-28": "Festa dei Vicini", "05-29": "Massimino", "05-30": "Giovanna", "05-31": "Camilla", "06-01": "Giustino", "06-02": "Festa della Repubblica", "06-03": "Cecilio", "06-04": "Quirino", "06-05": "Bonifacio", "06-06": "Norberto", "06-07": "Anna", "06-08": "Medardo", "06-09": "Efrem", "06-10": "Diana", "06-11": "Barnaba", "06-12": "Basilide", "06-13": "Antonio da Padova", "06-14": "Eliseo", "06-15": "Germana", "06-16": "Aureliano", "06-17": "Ranieri", "06-18": "Calogero", "06-19": "Romualdo", "06-20": "Silverio", "06-21": "Festa della Musica", "06-22": "Paolino", "06-23": "Lanfranco", "06-24": "San Giovanni Battista", "06-25": "Guglielmo", "06-26": "Vigilio", "06-27": "Sansone", "06-28": "Ireneo", "06-29": "Santi Pietro e Paolo", "06-30": "Adolfo", "07-01": "Aronne", "07-02": "Ottone", "07-03": "Tommaso", "07-04": "Elisabetta", "07-05": "Marta", "07-06": "Maria", "07-07": "Panteno", "07-08": "Aquila", "07-09": "Veronica", "07-10": "Rufina", "07-11": "Abbondio", "07-12": "Ermagora", "07-13": "Enrico", "07-14": "Camillo", "07-15": "Bonaventura", "07-16": "Antioco", "07-17": "Alessio", "07-18": "Federico", "07-19": "Arsenio", "07-20": "Apollinare", "07-21": "Giovina", "07-22": "Maria Maddalena", "07-23": "Brigida", "07-24": "Cristina", "07-25": "San Giacomo", "07-26": "Gioacchino e Anna", "07-27": "Pantaleone", "07-28": "Nazario", "07-29": "Marta", "07-30": "Edoardo", "07-31": "Ignazio", "08-01": "Alfonso", "08-02": "Eusebio", "08-03": "Lidia", "08-04": "Curato d'Ars", "08-05": "Emidio", "08-06": "Ottaviano", "08-07": "Gaetano", "08-08": "Domenico", "08-09": "Benedetta", "08-10": "Lorenzo", "08-11": "Chiara", "08-12": "Floriano", "08-13": "Ponziano", "08-14": "Massimiliano", "08-15": "Assunzione di Maria", "08-16": "Rocco", "08-17": "Giacinto", "08-18": "Elena", "08-19": "Guerrico", "08-20": "Bernardo", "08-21": "Agatonico", "08-22": "Maria Regina", "08-23": "Rosa", "08-24": "Bartolomeo", "08-25": "Luigi", "08-26": "Alessandro", "08-27": "Monica", "08-28": "Agostino", "08-29": "Basilla", "08-30": "Riccardo", "08-31": "Aidano", "09-01": "Egidio", "09-02": "Elpidio", "09-03": "Gregorio", "09-04": "Rosalia", "09-05": "Fiorenzo", "09-06": "Zaccaria", "09-07": "Regina", "09-08": "Natività di Maria", "09-09": "Ciarano", "09-10": "Auberto", "09-11": "Proto", "09-12": "Nome di Maria", "09-13": "Aurelio", "09-14": "Claudio", "09-15": "Addolorata", "09-16": "Cipriano", "09-17": "Adriana", "09-18": "Arianna", "09-19": "Gennaro", "09-20": "Eustachio", "09-21": "Matteo", "09-22": "Maurizio", "09-23": "Pio da Pietrelcina", "09-24": "Pacifico", "09-25": "Aurelia", "09-26": "Cosma e Damiano", "09-27": "Vincenzo", "09-28": "Venceslao", "09-29": "Michele, Gabriele e Raffaele", "09-30": "Girolamo", "10-01": "Teresa", "10-02": "Festa dei Nonni", "10-03": "Gerardo", "10-04": "Francesco d'Assisi", "10-05": "Placido", "10-06": "Bruno", "10-07": "Giustina", "10-08": "Pelagia", "10-09": "Guntero", "10-10": "Daniele", "10-11": "Firmino", "10-12": "Serafino", "10-13": "Benedetto", "10-14": "Callisto", "10-15": "Teresa d'Avila", "10-16": "Edvige", "10-17": "Ignazio di Antiochia", "10-18": "Luca", "10-19": "Paolo", "10-20": "Bertilla", "10-21": "Orsola", "10-22": "Donato", "10-23": "Arnoldo", "10-24": "Maglorio", "10-25": "Crisante", "10-26": "Cedda", "10-27": "Evaristo", "10-28": "Simone e Giuda", "10-29": "Onorato", "10-30": "Germano", "10-31": "Halloween", "11-01": "Tutti i Santi", "11-02": "Commemorazione dei Defunti", "11-03": "Silvia", "11-04": "Carlo Borromeo", "11-05": "Comasia", "11-06": "Leonardo", "11-07": "Ernesto", "11-08": "Goffredo", "11-09": "Dedicazione Basilica Lateranense", "11-10": "Leone Magno", "11-11": "Martino", "11-12": "Giosafat", "11-13": "Omobono", "11-14": "Dubricio", "11-15": "Alberto Magno", "11-16": "Geltrude", "11-17": "Elisabetta d'Ungheria", "11-18": "Filippina", "11-19": "Fausto", "11-20": "Edmondo", "11-21": "Presentazione di Maria", "11-22": "Cecilia", "11-23": "Clemente", "11-24": "Flora", "11-25": "Caterina d'Alessandria", "11-26": "Bellino", "11-27": "Virgilio", "11-28": "Irenarco", "11-29": "Saturnino", "11-30": "Andrea", "12-01": "Eligio", "12-02": "Bibiana", "12-03": "Francesco Saverio", "12-04": "Barbara", "12-05": "Saba", "12-06": "Nicola", "12-07": "Ambrogio", "12-08": "Immacolata Concezione", "12-09": "Siro", "12-10": "Cesare", "12-11": "Damaso", "12-12": "Corentino", "12-13": "Lucia", "12-14": "Giovanni della Croce", "12-15": "Cristiana", "12-16": "Adelaide", "12-17": "Lazzaro", "12-18": "Malachia", "12-19": "Anastasio", "12-20": "Liberato", "12-21": "Michea", "12-22": "Ischirione", "12-23": "Ivo", "12-24": "Delfino", "12-25": "Natale del Signore", "12-26": "Santo Stefano", "12-27": "San Giovanni Evangelista", "12-28": "Santi Innocenti", "12-29": "Davide", "12-30": "Eugenio", "12-31": "Silvestro"}, "moon": {"01-07": "🌑", "01-15": "🌓", "01-22": "🌕", "01-29": "🌗", "02-06": "🌑", "02-14": "🌓", "02-21": "🌕", "02-28": "🌗", "03-08": "🌑", "03-15": "🌓", "03-22": "🌕", "03-30": "🌗", "04-07": "🌑", "04-14": "🌓", "04-21": "🌕", "04-28": "🌗", "05-06": "🌑", "05-13": "🌓", "05-20": "🌕", "05-28": "🌗", "06-04": "🌑", "06-11": "🌓", "06-19": "🌕", "06-27": "🌗", "07-04": "🌑", "07-10": "🌓", "07-18": "🌕", "07-26": "🌗", "08-02": "🌑", "08-09": "🌓", "08-17": "🌕", "08-25": "🌗", "08-31": "🌑", "09-07": "🌓", "09-16": "🌕", "09-23": "🌗", "09-30": "🌑", "10-07": "🌓", "10-15": "🌕", "10-22": "🌗", "10-29": "🌑", "11-06": "🌓", "11-14": "🌕", "11-21": "🌗", "11-28": "🌑", "12-06": "🌓", "12-13": "🌕", "12-20": "🌗", "12-27": "🌑"}};
+var MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+var ABBR = ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+var WD = ["D","L","M","M","G","V","S"]; /* domenica..sabato */
+
+var now = new Date();
+var view = (now.getFullYear() === 2027)
+  ? new Date(2027, now.getMonth(), 1)
+  : new Date(2027, 0, 1);
+var notes = {};
+try { notes = JSON.parse(localStorage.getItem("cal2027-notes") || "{}"); } catch (e) { notes = {}; }
+
+function pad(n){ return String(n).padStart(2,"0"); }
+function saveNotes(){ localStorage.setItem("cal2027-notes", JSON.stringify(notes)); }
+
+function saintFor(month, day){
+  var k = (month === 0) ? pad(day) : pad(month+1) + "-" + pad(day);
+  var name = DATA.saints[k] || "";
+  if (!name) return "";
+  if (/^(San |Santa |Santo |Festa|Capodanno|Epifania|Pasqua|Lunedì|Martedì|Nostra|Sa Die)/.test(name)) return name;
+  return "s. " + name;
+}
+function moonFor(month, day){
+  return DATA.moon[pad(month+1) + "-" + pad(day)] || "";
+}
+
+function miniMonth(el, year, month){
+  el.innerHTML = "";
+  var n = new Date(year, month+1, 0).getDate();
+  for (var d = 1; d <= n; d++){
+    var date = new Date(year, month, d);
+    var row = document.createElement("div");
+    if (date.getDay() === 0) row.className = "sun";
+    var b = document.createElement("b"); b.textContent = d;
+    row.appendChild(b);
+    row.appendChild(document.createTextNode(WD[date.getDay()]));
+    el.appendChild(row);
+  }
+}
+
+function dayCell(year, month, day){
+  var date = new Date(year, month, day);
+  var sunday = date.getDay() === 0;
+  var isToday = year === now.getFullYear() && month === now.getMonth() && day === now.getDate();
+  var cell = document.createElement("section");
+  cell.className = "day" + (sunday ? " sunday" : "") + (isToday ? " today" : "");
+
+  var top = document.createElement("div"); top.className = "top";
+  var num = document.createElement("span"); num.className = "num"; num.textContent = day;
+  var wd = document.createElement("span"); wd.className = "wd"; wd.textContent = WD[date.getDay()];
+  var saint = document.createElement("span"); saint.className = "saint"; saint.textContent = saintFor(month, day);
+  var moon = document.createElement("span"); moon.className = "moon"; moon.textContent = moonFor(month, day);
+  top.appendChild(num); top.appendChild(wd); top.appendChild(saint); top.appendChild(moon);
+
+  var key = year + "-" + pad(month+1) + "-" + pad(day);
+  var area = document.createElement("textarea");
+  area.rows = 1;
+  area.setAttribute("aria-label", "Note del " + day + " " + MONTHS[month].toLowerCase() + " " + year);
+  area.value = notes[key] || "";
+  area.addEventListener("input", function(){
+    notes[key] = area.value;
+    saveNotes();
+  });
+
+  cell.appendChild(top);
+  cell.appendChild(area);
+  return cell;
+}
+
+function render(){
+  var y = view.getFullYear(), m = view.getMonth();
+  var prev = new Date(y, m-1, 1), next = new Date(y, m+1, 1);
+  document.getElementById("title").textContent = MONTHS[m] + " " + y;
+  document.getElementById("prevLabel").textContent = ABBR[prev.getMonth()];
+  document.getElementById("nextLabel").textContent = ABBR[next.getMonth()];
+  miniMonth(document.getElementById("miniPrev"), prev.getFullYear(), prev.getMonth());
+  miniMonth(document.getElementById("miniNext"), next.getFullYear(), next.getMonth());
+
+  var left = document.getElementById("colLeft");
+  var right = document.getElementById("colRight");
+  left.innerHTML = ""; right.innerHTML = "";
+  var n = new Date(y, m+1, 0).getDate();
+  for (var d = 1; d <= n; d++){
+    (d <= 16 ? left : right).appendChild(dayCell(y, m, d));
+  }
+}
+
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+document.getElementById("prev").onclick = function(){
+  view = new Date(view.getFullYear(), view.getMonth()-1, 1); render(true);
+};
+document.getElementById("next").onclick = function(){
+  view = new Date(view.getFullYear(), view.getMonth()+1, 1); render(true);
+};
+document.getElementById("today").onclick = function(){
+  now = new Date();
+  view = new Date(now.getFullYear(), now.getMonth(), 1);
+  render(true);
+};
+document.getElementById("export").onclick = function(){
+  var blob = new Blob([JSON.stringify(notes, null, 2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "backup-note-calendario.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+};
+document.getElementById("import").onchange = function(e){
+  var file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  file.text().then(function(text){
+    var parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("bad");
+    notes = parsed;
+    saveNotes();
+    render(false);
+    toast("Note importate.");
+  }).catch(function(){ toast("File non valido."); });
+};
+
+var overlay = document.getElementById("overlay");
+document.getElementById("clear").onclick = function(){ overlay.classList.add("open"); };
+document.getElementById("cancelClear").onclick = function(){ overlay.classList.remove("open"); };
+overlay.addEventListener("click", function(e){ if (e.target === overlay) overlay.classList.remove("open"); });
+document.getElementById("confirmClear").onclick = function(){
+  notes = {};
+  saveNotes();
+  overlay.classList.remove("open");
+  render(false);
+  toast("Note cancellate.");
+};
+
+render(false);
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(function(){});
+}
+</script>
+</body>
+</html>
